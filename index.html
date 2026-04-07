@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DAWA | متجر شحن العملات الرسمي</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- AOS Animation -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2fd7q3wDgWKFz-y75JSx_qzoVuHh4ZX8",
+      authDomain: "dawa-shop.firebaseapp.com",
+      projectId: "dawa-shop",
+      storageBucket: "dawa-shop.firebasestorage.app",
+      messagingSenderId: "403751935101",
+      appId: "1:403751935101:web:3a37e08f116347a4e46514",
+      measurementId: "G-1BSQK7SSRB"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const analytics = getAnalytics(app);
+    
+    // مراقبة حالة تسجيل الدخول
+    onAuthStateChanged(auth, (user) => {
+      const authButtons = document.getElementById('authButtons');
+      const userInfo = document.getElementById('userInfo');
+      
+      if (user) {
+        // المستخدم مسجل دخول
+        if (authButtons) authButtons.style.display = 'none';
+        if (userInfo) {
+          userInfo.style.display = 'flex';
+          document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+          document.getElementById('userEmail').textContent = user.email;
+        }
+      } else {
+        // المستخدم غير مسجل دخول
+        if (authButtons) authButtons.style.display = 'flex';
+        if (userInfo) userInfo.style.display = 'none';
+      }
+    });
+    
+    // تسجيل الخروج
+    window.logout = async function() {
+      try {
+        await signOut(auth);
+        alert('تم تسجيل الخروج بنجاح');
+        window.location.reload();
+      } catch (error) {
+        console.error('خطأ في تسجيل الخروج:', error);
+        alert('حدث خطأ أثناء تسجيل الخروج');
+      }
+    };
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #0a0a0f;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, rgba(0, 0, 0, 0.95) 100%);
+      z-index: -2;
+    }
+
+    .bg-gradient::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><circle cx="400" cy="400" r="200" fill="none" stroke="rgba(139,92,246,0.1)" stroke-width="2"/><circle cx="400" cy="400" r="300" fill="none" stroke="rgba(139,92,246,0.05)" stroke-width="1"/></svg>') repeat;
+      opacity: 0.4;
+      animation: float 60s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-50px, -50px) rotate(360deg); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a1a2e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 10px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #D946EF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      font-size: 1rem;
+    }
+
+    .nav-links a:hover {
+      color: #D946EF;
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-login {
+      background: transparent;
+      border: 1.5px solid rgba(139, 92, 246, 0.6);
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-login:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #8B5CF6;
+      transform: translateY(-2px);
+    }
+
+    .btn-signup {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border: none;
+      color: white;
+      padding: 8px 22px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-signup:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      padding: 8px 22px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      transition: 0.3s;
+      text-decoration: none;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .btn-wa:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+    }
+
+    .user-info {
+      display: none;
+      align-items: center;
+      gap: 15px;
+      background: rgba(139, 92, 246, 0.2);
+      padding: 5px 15px;
+      border-radius: 50px;
+    }
+
+    .user-avatar-mini {
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #F43F5E;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 100px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF, #F43F5E);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.2rem;
+      color: #a0a0c0;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 30px;
+      margin: 30px 0;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      padding: 15px 25px;
+      border-radius: 20px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #D946EF;
+    }
+
+    .hero-image {
+      position: relative;
+    }
+
+    .app-mockup {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(217, 70, 239, 0.2));
+      border-radius: 50px;
+      padding: 20px;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      backdrop-filter: blur(10px);
+      animation: floatImage 3s ease-in-out infinite;
+    }
+
+    @keyframes floatImage {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .live-badge {
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      background: linear-gradient(135deg, #F43F5E, #DC2626);
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 800;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      50% { box-shadow: 0 0 0 15px rgba(244, 63, 94, 0); }
+    }
+
+    .services {
+      padding: 100px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .service-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      padding: 40px 30px;
+      text-align: center;
+      transition: 0.3s;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .service-card:hover {
+      transform: translateY(-10px);
+      border-color: #8B5CF6;
+    }
+
+    .service-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 25px;
+      font-size: 2rem;
+    }
+
+    .contact-section {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(217, 70, 239, 0.1));
+      border-radius: 50px;
+      padding: 60px;
+      margin: 50px 0;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+    }
+
+    .info-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .work-hours-card {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 30px;
+      padding: 30px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .hours-list {
+      list-style: none;
+      margin-top: 20px;
+    }
+
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .wa-btn-large {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      padding: 15px 35px;
+      border-radius: 50px;
+      text-decoration: none;
+      color: white;
+      font-weight: 700;
+      margin-top: 30px;
+    }
+
+    .live-users {
+      padding: 80px 0;
+    }
+
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 25px;
+      padding: 25px;
+      text-align: center;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      font-size: 2rem;
+    }
+
+    footer {
+      background: #050507;
+      padding: 50px 0 30px;
+      margin-top: 80px;
+      border-top: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    @media (max-width: 968px) {
+      .hero-grid, .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      .nav-container {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+
+<nav class="navbar">
+  <div class="container nav-container">
+    <div class="logo">
+      <div class="logo-icon">D</div>
+      <h1>DAWA</h1>
+    </div>
+    <div class="nav-links">
+      <a href="index.html"i>الرئيسية</a>
+      <a href="dashboard.html"i> المتجر</a>
+      <a href="Offers.html"i>العروض</a>
+      <div id="authButtons" class="auth-buttons">
+        <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> تسجيل دخول</a>
+        <a href="singup.html" class="btn-signup"><i class="fas fa-user-plus"></i> إنشاء حساب</a>
+      </div>
+      <div id="userInfo" class="user-info">
+        <div class="user-avatar-mini"><i class="fas fa-user"></i></div>
+        <div>
+          <strong id="userName">مستخدم</strong><br>
+          <small id="userEmail" style="font-size: 10px;">email@example.com</small>
+        </div>
+        <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> خروج</button>
+      </div>
+      <a href="https://wa.me/201234567890" class="btn-wa" target="_blank">
+        <i class="fab fa-whatsapp"></i> واتساب
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-content" data-aos="fade-up">
+          <h1>شحن <span class="gradient-text">كونزات DAWA</span><br>بأسرع وأسهل طريقة</h1>
+          <p class="hero-desc">المتجر الرسمي لشحن العملات داخل تطبيق DAWA - استمتع بالبث المباشر وأرسل الهدايا لمشاهيرك المفضلين مع أفضل العروض الحصرية.</p>
+          <div class="hero-stats">
+            <div class="stat-card"><span class="stat-number">50K+</span><br>عميل</div>
+            <div class="stat-card"><span class="stat-number">24/7</span><br>دعم فني</div>
+            <div class="stat-card"><span class="stat-number">⭐ 4.9</span><br>تقييم</div>
+          </div>
+          <a href="https://wa.me/201234567890" class="wa-btn-large" target="_blank">
+            <i class="fab fa-whatsapp fa-2x"></i> تواصل عبر واتساب
+          </a>
+        </div>
+        <div class="hero-image" data-aos="fade-left">
+          <div class="app-mockup">
+            <div class="live-badge"><i class="fas fa-circle"></i> LIVE NOW</div>
+            <div style="text-align: center; padding: 30px;">
+              <i class="fas fa-play-circle" style="font-size: 6rem; color: #D946EF;"></i>
+              <h3 style="margin-top: 20px;">تطبيق DAWA</h3>
+              <p>بث مباشر | هدايا | تفاعل</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services">
+      <h2 class="section-title">خدمات <span class="gradient-text">شحن DAWA</span></h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-bolt"></i></div>
+          <h3>شحن فوري</h3>
+          <p>خلال 30 ثانية يتم إيداع الرصيد في حسابك</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-gem"></i></div>
+          <h3>أفضل العروض</h3>
+          <p>خصومات تصل إلى 40% على باقات الكونزات</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>أمان تام</h3>
+          <p>بوابات دفع آمنة وحماية كاملة لبياناتك</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-headset"></i></div>
+          <h3>دعم 24/7</h3>
+          <p>فريق دعم متواجد على مدار الساعة</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="live-users">
+      <h2 class="section-title">🌟 أشهر <span class="gradient-text">مقدمي البث</span> على DAWA</h2>
+      <div class="users-grid">
+        <div class="user-card"><div class="user-avatar"><i class="fas fa-user-astronaut"></i></div><h3>ErXxxxxx</h3><p>متابعون: <strong>11,652</strong></p></div>
+        <div class="user-card"><div class="user-avatar"><i class="fas fa-crown"></i></div><h3>is me</h3><p>مشاهدات: <strong>2,001</strong></p></div>
+        <div class="user-card"><div class="user-avatar"><i class="fas fa-moon"></i></div><h3>MOOON</h3><p>مستوى VIP: <strong>1,995</strong></p></div>
+        <div class="user-card"><div class="user-avatar"><i class="fas fa-star"></i></div><h3>الامسا</h3><p>نجم البث 🔥</p></div>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="contact-grid">
+        <div>
+          <h2><i class="fas fa-headset"></i> تواصل مع فريق DAWA</h2>
+          <div class="info-item"><div class="info-icon"><i class="fas fa-phone"></i></div><div><strong>رقم الهاتف:</strong><br>+20 123 456 7890</div></div>
+          <div class="info-item"><div class="info-icon"><i class="fab fa-whatsapp"></i></div><div><strong>واتساب:</strong><br>+20 123 456 7890</div></div>
+          <div class="info-item"><div class="info-icon"><i class="fas fa-envelope"></i></div><div><strong>البريد الإلكتروني:</strong><br>support@dawa-app.com</div></div>
+        </div>
+        <div class="work-hours-card">
+          <h3><i class="far fa-clock"></i> مواعيد العمل الرسمية</h3>
+          <ul class="hours-list">
+            <li><span>السبت - الخميس</span> <span style="color: #D946EF;">10:00 ص - 12:00 م</span></li>
+            <li><span>الجمعة</span> <span style="color: #D946EF;">2:00 م - 11:00 م</span></li>
+            <li><span>الدعم الفني</span> <span style="color: #25D366;">متاح 24 ساعة</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div style="text-align: center; color: #a0a0c0;">© 2025 تطبيق DAWA - جميع الحقوق محفوظة | شحن كونزات فوري وآمن</div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 800, once: true });
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) navbar.style.background = 'rgba(10, 10, 15, 0.95)';
+    else navbar.style.background = 'rgba(10, 10, 15, 0.85)';
+  });
+</script>
+</body>
+</html>

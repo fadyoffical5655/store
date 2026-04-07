@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAWA | تسجيل الدخول</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #0a0a0f, #1a1a2e);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border-radius: 40px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid rgba(139,92,246,0.3);
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo-icon {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 15px;
+      box-shadow: 0 0 30px rgba(139,92,246,0.5);
+    }
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #fff, #D946EF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 15px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 25px;
+      color: white;
+      font-size: 1rem;
+      font-family: 'Cairo', sans-serif;
+      transition: all 0.3s ease;
+    }
+    input:focus {
+      outline: none;
+      border-color: #8B5CF6;
+      background: rgba(255,255,255,0.15);
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(139,92,246,0.4);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .error {
+      background: rgba(244,63,94,0.2);
+      border: 1px solid #F43F5E;
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 15px;
+      color: #F43F5E;
+      display: none;
+      text-align: center;
+    }
+    .success {
+      background: rgba(16,185,129,0.2);
+      border: 1px solid #10B981;
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 15px;
+      color: #10B981;
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .link {
+      text-align: center;
+      margin-top: 20px;
+      color: #a0a0c0;
+    }
+    .link a {
+      color: #D946EF;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    .link a:hover {
+      color: #8B5CF6;
+    }
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <div class="logo-icon">D</div>
+    <h1>DAWA</h1>
+  </div>
+  <h2>تسجيل الدخول</h2>
+  
+  <div id="successMsg" class="success"></div>
+  <div id="errorMsg" class="error"></div>
+  
+  <input type="email" id="email" placeholder="📧 البريد الإلكتروني">
+  <input type="password" id="password" placeholder="🔒 كلمة المرور">
+  
+  <button id="loginBtn"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+  
+  <div class="link">
+    ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a>
+  </div>
+  <div class="link">
+    <a href="index.html">← العودة للرئيسية</a>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  
+  // Firebase configuration - using the updated config with both Auth and Firestore
+  const firebaseConfig = {
+    apiKey: "AIzaSyB2fd7q3wDgWKFz-y75JSx_qzoVuHh4ZX8",
+    authDomain: "dawa-shop.firebaseapp.com",
+    projectId: "dawa-shop",
+    storageBucket: "dawa-shop.firebasestorage.app",
+    messagingSenderId: "403751935101",
+    appId: "1:403751935101:web:3a37e08f116347a4e46514",
+    measurementId: "G-1BSQK7SSRB"
+  };
+  
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  
+  const btn = document.getElementById('loginBtn');
+  const errorDiv = document.getElementById('errorMsg');
+  const successDiv = document.getElementById('successMsg');
+  
+  // Function to save user data to Firestore after login
+  async function saveUserToFirestore(user) {
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const userDoc = await getDoc(userRef);
+      
+      // If user document doesn't exist, create it with basic info
+      if (!userDoc.exists()) {
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || user.email.split('@')[0],
+          createdAt: new Date().toISOString(),
+          lastLogin: new Date().toISOString(),
+          role: "user",
+          isActive: true
+        });
+      } else {
+        // Update last login time
+        await setDoc(userRef, {
+          lastLogin: new Date().toISOString()
+        }, { merge: true });
+      }
+      
+      console.log("✅ User data saved to Firestore");
+    } catch (error) {
+      console.error("❌ Error saving user to Firestore:", error);
+      // Don't block login if Firestore save fails
+    }
+  }
+  
+  btn.onclick = async () => {
+    // Hide any previous messages
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    
+    if (!email || !password) {
+      errorDiv.textContent = '⚠️ الرجاء إدخال البريد الإلكتروني وكلمة المرور';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    // Disable button and show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> جاري تسجيل الدخول...';
+    
+    try {
+      // Attempt to sign in with Firebase Authentication
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Save user data to Firestore database
+      await saveUserToFirestore(user);
+      
+      // Show success message
+      successDiv.textContent = '✅ تم تسجيل الدخول بنجاح! جاري التحويل...';
+      successDiv.style.display = 'block';
+      
+      // Store additional user info in localStorage for quick access
+      localStorage.setItem('userLoggedIn', 'true');
+      localStorage.setItem('userEmail', user.email);
+      localStorage.setItem('userName', user.displayName || user.email.split('@')[0]);
+      localStorage.setItem('userId', user.uid);
+      
+      // Delay redirect to show success message
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+      
+    } catch (error) {
+      // Handle authentication errors
+      let errorMessage = '';
+      
+      switch (error.code) {
+        case 'auth/user-not-found':
+          errorMessage = '⚠️ البريد الإلكتروني غير مسجل. يرجى إنشاء حساب جديد';
+          break;
+        case 'auth/wrong-password':
+          errorMessage = '⚠️ كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى';
+          break;
+        case 'auth/invalid-email':
+          errorMessage = '⚠️ البريد الإلكتروني غير صحيح. يرجى إدخال بريد إلكتروني صالح';
+          break;
+        case 'auth/user-disabled':
+          errorMessage = '⚠️ هذا الحساب معطل. يرجى التواصل مع الدعم الفني';
+          break;
+        case 'auth/too-many-requests':
+          errorMessage = '⚠️ تم تجاوز عدد المحاولات. يرجى المحاولة لاحقاً';
+          break;
+        case 'auth/network-request-failed':
+          errorMessage = '⚠️ خطأ في الاتصال بالإنترنت. يرجى التحقق من اتصالك';
+          break;
+        default:
+          errorMessage = '⚠️ خطأ: ' + error.message;
+      }
+      
+      errorDiv.textContent = errorMessage;
+      errorDiv.style.display = 'block';
+      
+      // Re-enable button
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> تسجيل الدخول';
+      
+      // Clear password field for security
+      document.getElementById('password').value = '';
+      document.getElementById('password').focus();
+    }
+  };
+  
+  // Add enter key support for login
+  const passwordInput = document.getElementById('password');
+  const emailInput = document.getElementById('email');
+  
+  const handleEnterKey = (e) => {
+    if (e.key === 'Enter') {
+      btn.click();
+    }
+  };
+  
+  passwordInput.addEventListener('keypress', handleEnterKey);
+  emailInput.addEventListener('keypress', handleEnterKey);
+  
+  // Check if user is already logged in and redirect
+  const checkExistingLogin = () => {
+    const user = auth.currentUser;
+    if (user) {
+      // User is already logged in, show message and redirect
+      successDiv.textContent = '✅ أنت مسجل الدخول بالفعل! جاري التحويل...';
+      successDiv.style.display = 'block';
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1000);
+    }
+  };
+  
+  // Wait for auth to initialize
+  setTimeout(checkExistingLogin, 500);
+</script>
+</body>
+</html>

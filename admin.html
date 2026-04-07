@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>لوحة تحكم المدير | DAWA Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --secondary: #D946EF;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #0a0a0f;
+            --text: #ffffff;
+            --text-muted: #a0a0c0;
+            --border: rgba(139, 92, 246, 0.3);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, rgba(0, 0, 0, 0.95) 100%);
+            z-index: -2;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 10px; }
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid var(--border); text-align: center; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
+        .logo-icon {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+        .logo h1 { font-size: 1.5rem; background: linear-gradient(135deg, #fff, var(--secondary)); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        
+        .admin-badge {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .admin-avatar {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-nav { padding: 20px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            border-radius: 15px;
+            color: var(--text);
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 100%;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: 8px;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(217,70,239,0.2));
+            border-right: 3px solid var(--primary);
+        }
+        .nav-icon { width: 35px; height: 35px; background: rgba(139,92,246,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .logout-btn { background: rgba(239,68,68,0.2); border: 1px solid var(--danger); color: var(--danger); margin-top: 20px; }
+        .logout-btn:hover { background: var(--danger); color: white; }
+
+        .main-content { margin-right: var(--sidebar-width); min-height: 100vh; }
+        .top-header {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 99;
+        }
+        .menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+        .page-title { font-size: 1.5rem; font-weight: 700; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .stat-icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .stat-value { font-size: 1.8rem; font-weight: 800; }
+        
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 25px;
+            margin: 0 30px 30px 30px;
+            border: 1px solid var(--border);
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none; padding: 10px 20px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; }
+        .btn-success { background: linear-gradient(135deg, var(--success), #059669); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #DC2626); }
+        .btn-warning { background: linear-gradient(135deg, var(--warning), #D97706); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        
+        .table-container { overflow-x: auto; margin-top: 20px; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td { padding: 12px; text-align: center; border-bottom: 1px solid var(--border); }
+        .admin-table th { color: var(--secondary); }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; display: inline-block; }
+        .status-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .status-completed { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-rejected { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+        .tab { padding: 8px 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; border-radius: 20px; }
+        .tab.active { background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(217,70,239,0.2)); color: var(--primary); }
+        
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 12px 20px;
+            z-index: 10000;
+            display: none;
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-muted); }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .menu-toggle { display: block; }
+            .section-card { margin: 0 20px 20px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+<div id="notification" class="notification"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo"><div class="logo-icon">D</div><h1>DAWA Admin</h1></div>
+        <div class="admin-badge">
+            <div class="admin-avatar"><i class="fas fa-crown"></i></div>
+            <div class="profile-name" id="adminName">المدير</div>
+            <div class="profile-email" id="adminEmail">admin@dawa.com</div>
+        </div>
+    </div>
+    <div class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard"><div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div><span>لوحة التحكم</span></button>
+        <button class="nav-item" data-page="users"><div class="nav-icon"><i class="fas fa-users"></i></div><span>المستخدمين</span></button>
+        <button class="nav-item" data-page="charge-requests"><div class="nav-icon"><i class="fas fa-money-bill-wave"></i></div><span>طلبات الشحن</span></button>
+        <button class="nav-item" data-page="product-orders"><div class="nav-icon"><i class="fas fa-shopping-cart"></i></div><span>طلبات المنتجات</span></button>
+        <button class="nav-item" data-page="packages"><div class="nav-icon"><i class="fas fa-tags"></i></div><span>الباقات</span></button>
+        <button class="nav-item logout-btn" id="logoutBtn"><div class="nav-icon"><i class="fas fa-sign-out-alt"></i></div><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<div class="main-content">
+    <div class="top-header">
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div class="page-title" id="pageTitle">لوحة التحكم</div>
+        <div></div>
+    </div>
+
+    <div id="dashboardPage">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><h3>المستخدمين</h3><div class="stat-value" id="totalUsers">0</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><h3>قيد المراجعة</h3><div class="stat-value" id="pendingCount">0</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><h3>مكتملة</h3><div class="stat-value" id="completedCount">0</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-times-circle"></i></div><h3>مرفوضة</h3><div class="stat-value" id="rejectedCount">0</div></div>
+        </div>
+    </div>
+
+    <div id="usersPage" style="display: none;">
+        <div class="section-card">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3>المستخدمين</h3>
+                <button class="btn-primary" id="addUserBtn"><i class="fas fa-plus"></i> إضافة مستخدم</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead> <th>#</th><th>الاسم</th><th>البريد</th><th>الرصيد</th><th>الدور</th><th>الإجراءات</th> </thead>
+                    <tbody id="usersList"></tbody>
+                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="chargeRequestsPage" style="display: none;">
+        <div class="section-card">
+            <h3>طلبات شحن الرصيد</h3>
+            <div class="tabs">
+                <button class="tab active" data-status="pending">📋 قيد المراجعة</button>
+                <button class="tab" data-status="completed">✅ مكتملة</button>
+                <button class="tab" data-status="rejected">❌ مرفوضة</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead> <th>التاريخ</th><th>المستخدم</th><th>المبلغ المطلوب</th><th>وسيلة الدفع</th><th>رقم المحول</th><th>الحالة</th><th>الإجراءات</th> </thead>
+                    <tbody id="chargeRequestsList"></tbody>
+                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="productOrdersPage" style="display: none;">
+        <div class="section-card">
+            <h3>طلبات المنتجات</h3>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead> <th>التاريخ</th><th>المستخدم</th><th>المنتج</th><th>الباقة</th><th>المبلغ</th><th>الحالة</th><th>الإجراءات</th> </thead>
+                    <tbody id="productOrdersList"></tbody>
+                 </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="packagesPage" style="display: none;">
+        <div class="section-card">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3>الباقات</h3>
+                <button class="btn-primary" id="addPackageBtn"><i class="fas fa-plus"></i> إضافة باقة</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead> <th>#</th><th>اسم الباقة</th><th>السعر</th><th>الكونزات</th><th>الإجراءات</th> </thead>
+                    <tbody id="packagesList"></tbody>
+                 </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="addUserModal" class="modal">
+    <div class="modal-content">
+        <h3>إضافة مستخدم</h3>
+        <div class="form-group"><label>الاسم</label><input type="text" id="newUserName" class="form-control"></div>
+        <div class="form-group"><label>البريد</label><input type="email" id="newUserEmail" class="form-control"></div>
+        <div class="form-group"><label>كلمة المرور</label><input type="password" id="newUserPassword" class="form-control"></div>
+        <div class="form-group"><label>الرصيد</label><input type="number" id="newUserBalance" class="form-control" value="0"></div>
+        <div class="form-group"><label>الدور</label>
+            <select id="newUserRole" class="form-control">
+                <option value="user">مستخدم</option>
+                <option value="admin">مدير</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn-primary" id="confirmAddUser">إضافة</button>
+            <button class="btn-danger" id="closeUserModal">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<div id="addPackageModal" class="modal">
+    <div class="modal-content">
+        <h3>إضافة باقة</h3>
+        <div class="form-group"><label>اسم الباقة</label><input type="text" id="newPackageName" class="form-control"></div>
+        <div class="form-group"><label>السعر (جنيه)</label><input type="number" id="newPackagePrice" class="form-control"></div>
+        <div class="form-group"><label>الكونزات</label><input type="number" id="newPackageCoins" class="form-control"></div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn-primary" id="confirmAddPackage">إضافة</button>
+            <button class="btn-danger" id="closePackageModal">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB2fd7q3wDgWKFz-y75JSx_qzoVuHh4ZX8",
+        authDomain: "dawa-shop.firebaseapp.com",
+        projectId: "dawa-shop",
+        storageBucket: "dawa-shop.firebasestorage.app",
+        messagingSenderId: "403751935101",
+        appId: "1:403751935101:web:3a37e08f116347a4e46514"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentChargeFilter = 'pending';
+
+    function showNotification(message, type = 'success') {
+        const notif = document.getElementById('notification');
+        notif.textContent = message;
+        notif.style.background = type === 'error' ? 'rgba(239,68,68,0.9)' : (type === 'warning' ? 'rgba(245,158,11,0.9)' : 'rgba(16,185,129,0.9)');
+        notif.style.display = 'block';
+        setTimeout(() => notif.style.display = 'none', 3000);
+    }
+
+    const pages = {
+        dashboard: document.getElementById('dashboardPage'),
+        users: document.getElementById('usersPage'),
+        'charge-requests': document.getElementById('chargeRequestsPage'),
+        'product-orders': document.getElementById('productOrdersPage'),
+        packages: document.getElementById('packagesPage')
+    };
+    
+    function showPage(pageId) {
+        Object.keys(pages).forEach(key => pages[key].style.display = 'none');
+        if(pages[pageId]) pages[pageId].style.display = 'block';
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if(item.getAttribute('data-page') === pageId) item.classList.add('active');
+            else item.classList.remove('active');
+        });
+        const titles = { dashboard: 'لوحة التحكم', users: 'المستخدمين', 'charge-requests': 'طلبات الشحن', 'product-orders': 'طلبات المنتجات', packages: 'الباقات' };
+        document.getElementById('pageTitle').textContent = titles[pageId];
+        
+        if(pageId === 'dashboard') loadDashboardStats();
+        if(pageId === 'users') loadUsers();
+        if(pageId === 'charge-requests') loadChargeRequests();
+        if(pageId === 'product-orders') loadProductOrders();
+        if(pageId === 'packages') loadPackages();
+    }
+    
+    document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+        item.addEventListener('click', () => { showPage(item.getAttribute('data-page')); });
+    });
+    
+    document.getElementById('menuToggle')?.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('active'));
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => { await signOut(auth); window.location.href = 'login.html'; });
+    
+    async function loadDashboardStats() {
+        const usersSnap = await getDocs(collection(db, "users"));
+        document.getElementById('totalUsers').innerText = usersSnap.size;
+        
+        const pendingSnap = await getDocs(query(collection(db, "balance_orders"), where("status", "==", "pending")));
+        document.getElementById('pendingCount').innerText = pendingSnap.size;
+        
+        const completedSnap = await getDocs(query(collection(db, "balance_orders"), where("status", "==", "completed")));
+        document.getElementById('completedCount').innerText = completedSnap.size;
+        
+        const rejectedSnap = await getDocs(query(collection(db, "balance_orders"), where("status", "==", "rejected")));
+        document.getElementById('rejectedCount').innerText = rejectedSnap.size;
+    }
+    
+    async function loadUsers() {
+        const usersSnap = await getDocs(collection(db, "users"));
+        let html = '', i = 1;
+        for (const doc of usersSnap.docs) {
+            const data = doc.data();
+            const roleText = data.role === 'admin' ? '<span style="color: var(--primary);">👑 مدير</span>' : '👤 مستخدم';
+            html += `<tr><td>${i++}</td><td>${data.name || '-'}</td><td>${data.email || '-'}</td><td>${(data.walletEGP || 0).toLocaleString()} ج.م</td><td>${roleText}</td>
+            <td><button class="btn-success btn-sm" onclick="editBalance('${doc.id}', ${data.walletEGP || 0})">تعديل الرصيد</button>
+            <button class="btn-danger btn-sm" onclick="deleteUser('${doc.id}')">حذف</button></td></tr>`;
+        }
+        document.getElementById('usersList').innerHTML = html || '<tr><td colspan="6">لا يوجد مستخدمين</td></tr>';
+    }
+    
+    window.editBalance = async (userId, current) => {
+        const newBalance = prompt(`الرصيد الحالي: ${current} جنيه\nأدخل الرصيد الجديد:`, current);
+        if(newBalance && !isNaN(parseFloat(newBalance))) {
+            await updateDoc(doc(db, "users", userId), { walletEGP: parseFloat(newBalance) });
+            showNotification('تم تحديث الرصيد');
+            loadUsers();
+            loadDashboardStats();
+        }
+    };
+    
+    window.deleteUser = async (userId) => {
+        if(confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+            await deleteDoc(doc(db, "users", userId));
+            showNotification('تم حذف المستخدم');
+            loadUsers();
+            loadDashboardStats();
+        }
+    };
+    
+    // طلبات الشحن
+    async function loadChargeRequests() {
+        try {
+            const q = query(collection(db, "balance_orders"), where("status", "==", currentChargeFilter));
+            const snap = await getDocs(q);
+            const orders = [];
+            snap.forEach(doc => { orders.push({ id: doc.id, ...doc.data() }); });
+            orders.sort((a, b) => {
+                const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
+                const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
+                return dateB - dateA;
+            });
+            
+            if(orders.length === 0) {
+                document.getElementById('chargeRequestsList').innerHTML = '<tr><td colspan="7">لا توجد طلبات شحن</td></tr>';
+            } else {
+                let html = '';
+                orders.forEach(data => {
+                    const statusClass = data.status === 'pending' ? 'status-pending' : (data.status === 'completed' ? 'status-completed' : 'status-rejected');
+                    const statusText = data.status === 'pending' ? 'قيد المراجعة' : (data.status === 'completed' ? 'مكتمل' : 'مرفوض');
+                    html += `<tr>
+                        <td>${data.createdAt ? new Date(data.createdAt).toLocaleDateString('ar-EG') : '-'}</td>
+                        <td>${data.userName || '-'}</td>
+                        <td>${(data.amount || 0).toLocaleString()} ج.م</td>
+                        <td>${data.paymentMethod || '-'}</td>
+                        <td>${data.senderNumber || '-'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            ${data.status === 'pending' ? `<button class="btn-success btn-sm" onclick="approveCharge('${data.id}', ${data.amount}, '${data.userId}')">قبول</button> 
+                            <button class="btn-danger btn-sm" onclick="rejectCharge('${data.id}')">رفض</button>` : ''}
+                            <button class="btn-warning btn-sm" onclick="deleteChargeOrder('${data.id}')"><i class="fas fa-trash"></i> حذف</button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('chargeRequestsList').innerHTML = html;
+            }
+        } catch(e) {
+            console.error("خطأ:", e);
+            document.getElementById('chargeRequestsList').innerHTML = '<tr><td colspan="7">حدث خطأ في تحميل الطلبات</td></tr>';
+        }
+    }
+    
+    window.approveCharge = async (id, requestedAmount, userId) => {
+        const actualAmount = prompt(`المبلغ المطلوب: ${requestedAmount} جنيه\nأدخل المبلغ الذي تريد إضافته للمستخدم (يمكنك تعديله):`, requestedAmount);
+        if(actualAmount === null) return;
+        const amountToAdd = parseFloat(actualAmount);
+        if(isNaN(amountToAdd) || amountToAdd <= 0) {
+            showNotification('⚠️ المبلغ غير صحيح', 'error');
+            return;
+        }
+        try {
+            await updateDoc(doc(db, "balance_orders", id), { status: 'completed', actualAmount: amountToAdd });
+            const userRef = doc(db, "users", userId);
+            const userSnap = await getDoc(userRef);
+            const oldBalance = userSnap.data()?.walletEGP || 0;
+            await updateDoc(userRef, { walletEGP: oldBalance + amountToAdd });
+            showNotification(`✅ تم قبول الطلب وتم إضافة ${amountToAdd} جنيه للمستخدم`, 'success');
+            loadChargeRequests();
+            loadDashboardStats();
+        } catch(e) { showNotification('❌ خطأ: ' + e.message, 'error'); }
+    };
+    
+    window.rejectCharge = async (id) => {
+        if(confirm('هل أنت متأكد من رفض هذا الطلب؟')) {
+            await updateDoc(doc(db, "balance_orders", id), { status: 'rejected' });
+            showNotification('❌ تم رفض الطلب', 'warning');
+            loadChargeRequests();
+            loadDashboardStats();
+        }
+    };
+    
+    window.deleteChargeOrder = async (id) => {
+        if(confirm('⚠️ هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.')) {
+            await deleteDoc(doc(db, "balance_orders", id));
+            showNotification('✅ تم حذف الطلب', 'success');
+            loadChargeRequests();
+            loadDashboardStats();
+        }
+    };
+    
+    // طلبات المنتجات
+    async function loadProductOrders() {
+        const snap = await getDocs(collection(db, "product_orders"));
+        const orders = [];
+        snap.forEach(doc => { orders.push({ id: doc.id, ...doc.data() }); });
+        orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        
+        if(orders.length === 0) {
+            document.getElementById('productOrdersList').innerHTML = '<tr><td colspan="7">لا توجد طلبات منتجات</td></tr>';
+        } else {
+            let html = '';
+            orders.forEach(data => {
+                html += `<tr>
+                    <td>${data.createdAt ? new Date(data.createdAt).toLocaleDateString('ar-EG') : '-'}</td>
+                    <td>${data.userName || '-'}</td>
+                    <td>${data.productName || '-'}</td>
+                    <td>${data.packageName || '-'}</td>
+                    <td>${(data.amount || 0).toLocaleString()} ج.م</td>
+                    <td><span class="status-badge ${data.status === 'completed' ? 'status-completed' : 'status-pending'}">${data.status === 'completed' ? 'مكتمل' : 'قيد المراجعة'}</span></td>
+                    <td><button class="btn-danger btn-sm" onclick="deleteProductOrder('${data.id}')"><i class="fas fa-trash"></i> حذف</button></td>
+                </tr>`;
+            });
+            document.getElementById('productOrdersList').innerHTML = html;
+        }
+    }
+    
+    window.deleteProductOrder = async (id) => {
+        if(confirm('⚠️ هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.')) {
+            await deleteDoc(doc(db, "product_orders", id));
+            showNotification('✅ تم حذف الطلب', 'success');
+            loadProductOrders();
+        }
+    };
+    
+    async function loadPackages() {
+        const snap = await getDocs(collection(db, "packages"));
+        if(snap.empty) {
+            const defaults = [
+                { name: 'باقة 100 كون', price: 10, coins: 100 },
+                { name: 'باقة 500 كون', price: 45, coins: 500 },
+                { name: 'باقة 1000 كون', price: 85, coins: 1000 }
+            ];
+            for(const pkg of defaults) await addDoc(collection(db, "packages"), pkg);
+            loadPackages();
+            return;
+        }
+        let html = '', i = 1;
+        snap.forEach(doc => {
+            const data = doc.data();
+            html += `<tr>
+                <td>${i++}</td>
+                <td>${data.name}</td>
+                <td>${data.price} ج.م</td>
+                <td>${data.coins} كون</td>
+                <td><button class="btn-danger btn-sm" onclick="deletePackage('${doc.id}')">حذف</button></td>
+            </tr>`;
+        });
+        document.getElementById('packagesList').innerHTML = html;
+    }
+    
+    window.deletePackage = async (id) => {
+        if(confirm('حذف الباقة؟')) { await deleteDoc(doc(db, "packages", id)); loadPackages(); showNotification('تم الحذف'); }
+    };
+    
+    document.getElementById('addUserBtn')?.addEventListener('click', () => document.getElementById('addUserModal').style.display = 'flex');
+    document.getElementById('closeUserModal')?.addEventListener('click', () => document.getElementById('addUserModal').style.display = 'none');
+    document.getElementById('confirmAddUser')?.addEventListener('click', async () => {
+        const name = document.getElementById('newUserName').value;
+        const email = document.getElementById('newUserEmail').value;
+        const password = document.getElementById('newUserPassword').value;
+        const balance = parseFloat(document.getElementById('newUserBalance').value);
+        const role = document.getElementById('newUserRole').value;
+        if(!name || !email || !password) return showNotification('⚠️ جميع الحقول مطلوبة', 'error');
+        try {
+            const userCred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(userCred.user, { displayName: name });
+            await setDoc(doc(db, "users", userCred.user.uid), {
+                name, email, walletEGP: balance, role, totalDeposits: balance, totalExpenses: 0,
+                createdAt: new Date().toISOString()
+            });
+            showNotification('✅ تم إضافة المستخدم');
+            document.getElementById('addUserModal').style.display = 'none';
+            loadUsers();
+            loadDashboardStats();
+        } catch(e) { showNotification('❌ خطأ: ' + e.message, 'error'); }
+    });
+    
+    document.getElementById('addPackageBtn')?.addEventListener('click', () => document.getElementById('addPackageModal').style.display = 'flex');
+    document.getElementById('closePackageModal')?.addEventListener('click', () => document.getElementById('addPackageModal').style.display = 'none');
+    document.getElementById('confirmAddPackage')?.addEventListener('click', async () => {
+        const name = document.getElementById('newPackageName').value;
+        const price = parseFloat(document.getElementById('newPackagePrice').value);
+        const coins = parseInt(document.getElementById('newPackageCoins').value);
+        if(!name || !price || !coins) return showNotification('⚠️ جميع الحقول مطلوبة', 'error');
+        await addDoc(collection(db, "packages"), { name, price, coins });
+        showNotification('✅ تم إضافة الباقة');
+        document.getElementById('addPackageModal').style.display = 'none';
+        loadPackages();
+    });
+    
+    document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentChargeFilter = btn.getAttribute('data-status');
+            loadChargeRequests();
+        });
+    });
+    
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) { window.location.href = 'login.html'; return; }
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if(userDoc.exists() && userDoc.data().role === 'admin') {
+            document.getElementById('adminName').innerText = userDoc.data().name || user.displayName;
+            document.getElementById('adminEmail').innerText = user.email;
+            showPage('dashboard');
+        } else {
+            showNotification('⚠️ ليس لديك صلاحية الدخول', 'error');
+            setTimeout(() => window.location.href = 'index.html', 2000);
+        }
+    });
+</script>
+</body>
+</html>

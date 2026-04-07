@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DAWA | العروض الحصرية - شحن العملات الرسمي</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- AOS Animation -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Firebase SDK (نفس الكونفيج من الكود الأصلي) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2fd7q3wDgWKFz-y75JSx_qzoVuHh4ZX8",
+      authDomain: "dawa-shop.firebaseapp.com",
+      projectId: "dawa-shop",
+      storageBucket: "dawa-shop.firebasestorage.app",
+      messagingSenderId: "403751935101",
+      appId: "1:403751935101:web:3a37e08f116347a4e46514",
+      measurementId: "G-1BSQK7SSRB"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const analytics = getAnalytics(app);
+    
+    // مراقبة حالة تسجيل الدخول (نفس منطق الصفحة الرئيسية)
+    onAuthStateChanged(auth, (user) => {
+      const authButtons = document.getElementById('authButtons');
+      const userInfo = document.getElementById('userInfo');
+      
+      if (user) {
+        if (authButtons) authButtons.style.display = 'none';
+        if (userInfo) {
+          userInfo.style.display = 'flex';
+          document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+          document.getElementById('userEmail').textContent = user.email;
+        }
+      } else {
+        if (authButtons) authButtons.style.display = 'flex';
+        if (userInfo) userInfo.style.display = 'none';
+      }
+    });
+    
+    // تسجيل الخروج
+    window.logout = async function() {
+      try {
+        await signOut(auth);
+        alert('تم تسجيل الخروج بنجاح');
+        window.location.reload();
+      } catch (error) {
+        console.error('خطأ في تسجيل الخروج:', error);
+        alert('حدث خطأ أثناء تسجيل الخروج');
+      }
+    };
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #0a0a0f;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.2) 0%, rgba(0, 0, 0, 0.95) 100%);
+      z-index: -2;
+    }
+
+    .bg-gradient::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><circle cx="400" cy="400" r="200" fill="none" stroke="rgba(139,92,246,0.1)" stroke-width="2"/><circle cx="400" cy="400" r="300" fill="none" stroke="rgba(139,92,246,0.05)" stroke-width="1"/></svg>') repeat;
+      opacity: 0.4;
+      animation: float 60s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-50px, -50px) rotate(360deg); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a1a2e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 10px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Navbar مطابق للكود الأصلي مع تحسينات */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #D946EF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      font-size: 1rem;
+    }
+
+    .nav-links a:hover {
+      color: #D946EF;
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-login {
+      background: transparent;
+      border: 1.5px solid rgba(139, 92, 246, 0.6);
+      color: #fff;
+      padding: 8px 22px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-login:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #8B5CF6;
+      transform: translateY(-2px);
+    }
+
+    .btn-signup {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border: none;
+      color: white;
+      padding: 8px 22px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-signup:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      padding: 8px 22px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      transition: 0.3s;
+      text-decoration: none;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .btn-wa:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+    }
+
+    .user-info {
+      display: none;
+      align-items: center;
+      gap: 15px;
+      background: rgba(139, 92, 246, 0.2);
+      padding: 5px 15px;
+      border-radius: 50px;
+    }
+
+    .user-avatar-mini {
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #F43F5E;
+    }
+
+    /* هيدر العروض */
+    .offers-header {
+      padding-top: 140px;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .offers-header h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+    }
+    .offers-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #F43F5E, #8B5CF6);
+      padding: 8px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      box-shadow: 0 0 15px rgba(139,92,246,0.5);
+    }
+
+    /* شبكة العروض الرئيسية */
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 35px;
+      margin: 60px 0;
+    }
+    .offer-card {
+      background: rgba(15, 15, 25, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 30px 25px;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .offer-card:hover {
+      transform: translateY(-12px);
+      border-color: #D946EF;
+      box-shadow: 0 20px 35px -12px rgba(217,70,239,0.3);
+    }
+    .offer-tag {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: #F43F5E;
+      padding: 5px 18px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    .offer-icon {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+    .offer-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+    .offer-desc {
+      color: #b0b0d0;
+      margin: 15px 0;
+      line-height: 1.5;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .old-price {
+      font-size: 1.2rem;
+      color: #a0a0b0;
+      text-decoration: line-through;
+    }
+    .new-price {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FDE047, #F97316);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .coins-amount {
+      background: rgba(255,255,255,0.08);
+      padding: 6px 12px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-offer {
+      width: 100%;
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border: none;
+      padding: 14px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-offer:hover {
+      transform: scale(0.98);
+      box-shadow: 0 0 15px #D946EF;
+    }
+
+    /* عروض خاصة إضافية (بطاقات فلاش) */
+    .flash-sale {
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(217,70,239,0.1));
+      border-radius: 50px;
+      padding: 50px 40px;
+      margin: 50px 0;
+      border: 1px solid rgba(139,92,246,0.5);
+    }
+    .flash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .timer-box {
+      background: #0a0a0f;
+      padding: 10px 25px;
+      border-radius: 60px;
+      font-family: monospace;
+      font-size: 1.8rem;
+      font-weight: 800;
+      direction: ltr;
+      letter-spacing: 5px;
+    }
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+    .flash-card {
+      background: rgba(0,0,0,0.6);
+      border-radius: 30px;
+      padding: 25px;
+      text-align: center;
+      border: 1px solid #F43F5E;
+    }
+    .btn-flash {
+      background: #F43F5E;
+      width: 100%;
+      padding: 12px;
+      border-radius: 40px;
+      border: none;
+      color: white;
+      font-weight: bold;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    /* قسم الشحن السريع مع العروض */
+    .quick-shop {
+      background: rgba(139, 92, 246, 0.1);
+      border-radius: 40px;
+      padding: 40px;
+      margin: 50px 0;
+      text-align: center;
+    }
+    .coins-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+    }
+    .coin-badge {
+      background: #1f1f2e;
+      padding: 12px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .coin-badge.active, .coin-badge:hover {
+      background: linear-gradient(135deg, #8B5CF6, #D946EF);
+      border-color: white;
+      transform: scale(1.02);
+    }
+    .checkout-area {
+      max-width: 400px;
+      margin: 20px auto;
+    }
+    .whatsapp-order {
+      background: #25D366;
+      width: 100%;
+      padding: 15px;
+      border-radius: 50px;
+      font-weight: 800;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    footer {
+      background: #050507;
+      padding: 50px 0 30px;
+      margin-top: 80px;
+      border-top: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    @media (max-width: 768px) {
+      .offers-header h1 { font-size: 2.2rem; }
+      .timer-box { font-size: 1.2rem; letter-spacing: 2px; }
+      .container { padding: 0 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+
+<nav class="navbar">
+  <div class="container nav-container">
+    <div class="logo">
+      <div class="logo-icon">D</div>
+      <h1>DAWA</h1>
+    </div>
+    <div class="nav-links">
+      <a href="index.html"i>الرئيسية</a>
+      <a href="dashboard.html">المتجر</a>
+      <a href="#" style="color:#D946EF;">العروض</a>
+      <div id="authButtons" class="auth-buttons">
+        <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> تسجيل دخول</a>
+        <a href="singup.html" class="btn-signup"><i class="fas fa-user-plus"></i> إنشاء حساب</a>
+      </div>
+      <div id="userInfo" class="user-info">
+        <div class="user-avatar-mini"><i class="fas fa-user"></i></div>
+        <div>
+          <strong id="userName">مستخدم</strong><br>
+          <small id="userEmail" style="font-size: 10px;">email@example.com</small>
+        </div>
+        <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> خروج</button>
+      </div>
+      <a href="https://wa.me/201234567890" class="btn-wa" target="_blank">
+        <i class="fab fa-whatsapp"></i> واتساب
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <!-- Header العروض -->
+    <div class="offers-header" data-aos="fade-down">
+      <div class="offers-badge"><i class="fas fa-fire"></i> عروض الموسم</div>
+      <h1>باقات <span class="gradient-text">شحن DAWA</span> الحصرية</h1>
+      <p style="color:#c0c0e0; margin-top: 15px;">خصومات تصل إلى 50% لفترة محدودة + هدايا إضافية عند الشحن</p>
+    </div>
+
+    <!-- قائمة العروض الرئيسية (ربط مع Firebase و واتساب) -->
+    <div class="offers-grid" data-aos="fade-up">
+      <!-- العرض 1 -->
+      <div class="offer-card">
+        <div class="offer-tag">🔥 -40%</div>
+        <div class="offer-icon"><i class="fas fa-gem"></i></div>
+        <div class="offer-title">باقة DAWA Diamond</div>
+        <div class="offer-desc">أفضل قيمة للكونزات الماسية، مناسبة للمشاهدين المتفاعلين.</div>
+        <div class="price-row">
+          <span class="old-price">250 ج.م</span>
+          <span class="new-price">149 ج.م</span>
+          <span class="coins-amount"><i class="fas fa-coins"></i> 3500 كونز</span>
+        </div>
+        <button class="btn-offer" onclick="buyOffer('DAWA Diamond', '149 ج.م', '3500 كونز')"><i class="fab fa-whatsapp"></i> اطلب الآن عبر واتساب</button>
+      </div>
+      <!-- العرض 2 -->
+      <div class="offer-card">
+        <div class="offer-tag">⭐ عرض VIP</div>
+        <div class="offer-icon"><i class="fas fa-crown"></i></div>
+        <div class="offer-title">كونز رويال</div>
+        <div class="offer-desc">هدية مجانية 500 كونز إضافية مع كل شحنة.</div>
+        <div class="price-row">
+          <span class="old-price">500 ج.م</span>
+          <span class="new-price">299 ج.م</span>
+          <span class="coins-amount"><i class="fas fa-coins"></i> 7500 + 500 هدية</span>
+        </div>
+        <button class="btn-offer" onclick="buyOffer('كونز رويال', '299 ج.م', '8000 كونز شامل الهدية')"><i class="fab fa-whatsapp"></i> اطلب الآن عبر واتساب</button>
+      </div>
+      <!-- العرض 3 -->
+      <div class="offer-card">
+        <div class="offer-tag">🎁 1+1</div>
+        <div class="offer-icon"><i class="fas fa-star-of-life"></i></div>
+        <div class="offer-title">باقة الـ 10K</div>
+        <div class="offer-desc">اشحن 10 آلاف كونز واحصل على 3000 كونز مجانية فوراً.</div>
+        <div class="price-row">
+          <span class="old-price">800 ج.م</span>
+          <span class="new-price">549 ج.م</span>
+          <span class="coins-amount"><i class="fas fa-coins"></i> 13000 كونز</span>
+        </div>
+        <button class="btn-offer" onclick="buyOffer('باقة الـ 10K', '549 ج.م', '13000 كونز')"><i class="fab fa-whatsapp"></i> اطلب الآن عبر واتساب</button>
+      </div>
+    </div>
+
+    <!-- عروض فلاش (تحديث كل ساعة) مع تايمر ديناميكي -->
+    <div class="flash-sale" data-aos="zoom-in">
+      <div class="flash-header">
+        <h2><i class="fas fa-bolt" style="color:#F43F5E;"></i> عروض الخاطفة - Flash Sale</h2>
+        <div class="timer-box" id="countdownTimer">02:00:00</div>
+      </div>
+      <div class="flash-grid">
+        <div class="flash-card">
+          <i class="fas fa-gift fa-2x" style="color:#D946EF;"></i>
+          <h3 style="margin:10px 0">كونز 2000</h3>
+          <del style="color:#aaa">99 ج.م</del>
+          <p style="font-size:1.8rem; font-weight:800; color:#F97316;">49 ج.م</p>
+          <button class="btn-flash" onclick="buyOffer('فلاش كونز 2000', '49 ج.م', '2000 كونز')">اطلب الأن</button>
+        </div>
+        <div class="flash-card">
+          <i class="fas fa-rocket fa-2x" style="color:#8B5CF6;"></i>
+          <h3 style="margin:10px 0">كونز 5000 VIP</h3>
+          <del style="color:#aaa">220 ج.م</del>
+          <p style="font-size:1.8rem; font-weight:800; color:#F97316;">129 ج.م</p>
+          <button class="btn-flash" onclick="buyOffer('فلاش VIP 5000', '129 ج.م', '5000 كونز')">اطلب الأن</button>
+        </div>
+        <div class="flash-card">
+          <i class="fas fa-infinity fa-2x"></i>
+          <h3 style="margin:10px 0">كونز 15000 + هدية</h3>
+          <del style="color:#aaa">650 ج.م</del>
+          <p style="font-size:1.8rem; font-weight:800; color:#F97316;">399 ج.م</p>
+          <button class="btn-flash" onclick="buyOffer('كونز 15000 هدية', '399 ج.م', '15000 كونز + هدية')">اطلب الأن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شحن سريع مع اختيار الكمية -->
+    <div class="quick-shop" data-aos="fade-up">
+      <h2><i class="fas fa-shopping-cart"></i> شحن سريع بأفضل العروض</h2>
+      <p>اختر عدد الكونز واحصل على خصم فوري</p>
+      <div class="coins-selector" id="coinSelector">
+        <div data-coins="1000" data-price="55" class="coin-badge">1000 كونز - 55 ج.م</div>
+        <div data-coins="3000" data-price="129" class="coin-badge active">3000 كونز - 129 ج.م (الأفضل)</div>
+        <div data-coins="5000" data-price="199" class="coin-badge">5000 كونز - 199 ج.م</div>
+        <div data-coins="10000" data-price="379" class="coin-badge">10000 كونز - 379 ج.م</div>
+      </div>
+      <div class="checkout-area">
+        <div style="background:#0f0f1a; border-radius: 30px; padding: 15px; margin-bottom: 20px;">
+          <span>الاختيار: <strong id="selectedCoinsLabel">3000 كونز</strong> | السعر: <strong id="selectedPriceLabel">129 ج.م</strong></span>
+        </div>
+        <button class="whatsapp-order" id="quickOrderBtn"><i class="fab fa-whatsapp fa-lg"></i> أطلب الآن عبر واتساب (شحن فوري)</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div style="text-align: center; color: #a0a0c0;">© 2025 تطبيق DAWA - جميع الحقوق محفوظة | عروض حصرية لشحن العملات | الدعم عبر واتساب 24/7</div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 800, once: true });
+  window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) navbar.style.background = 'rgba(10, 10, 15, 0.95)';
+    else navbar.style.background = 'rgba(10, 10, 15, 0.85)';
+  });
+
+  // دالة شراء العرض (تربط مباشرة عبر واتساب مع رسالة مخصصة تشمل تفاصيل العرض)
+  window.buyOffer = function(offerName, price, coinsAmount) {
+    // الحصول على معلومات المستخدم من Firebase (إذا كان مسجل)
+    let userPart = '';
+    const userNameElem = document.getElementById('userName');
+    if (userNameElem && userNameElem.textContent !== 'مستخدم') {
+      userPart = `المستخدم: ${userNameElem.textContent}\n`;
+    }
+    const message = `مرحباً، أرغب في شراء العرض: ${offerName}\nالسعر: ${price}\nالكونز: ${coinsAmount}\n${userPart}الرجاء تأكيد الطلب وشحن الرصيد إلى حسابي في تطبيق DAWA.`;
+    const encodedMsg = encodeURIComponent(message);
+    // رقم واتساب الدعم (موحد من المتجر)
+    const waNumber = "201234567890"; // نفس الرقم الموجود في الكود الأصلي
+    window.open(`https://wa.me/${waNumber}?text=${encodedMsg}`, '_blank');
+  };
+
+  // عداد تنازلي لفلاش سيل (ساعتين)
+  function startCountdown() {
+    let endTime = localStorage.getItem('flashEndTime');
+    if (!endTime) {
+      let now = new Date();
+      let end = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+      endTime = end.getTime();
+      localStorage.setItem('flashEndTime', endTime);
+    }
+    function updateTimer() {
+      const now = new Date().getTime();
+      const distance = endTime - now;
+      if (distance < 0) {
+        document.getElementById('countdownTimer').innerHTML = "انتهت العروض!";
+        // إعادة تعيين تايمر جديد بعد 10 دقائق مثلاً
+        localStorage.removeItem('flashEndTime');
+        let newEnd = new Date().getTime() + 2 * 60 * 60 * 1000;
+        localStorage.setItem('flashEndTime', newEnd);
+        startCountdown();
+        return;
+      }
+      const hours = Math.floor((distance % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+      const minutes = Math.floor((distance % (60 * 60 * 1000)) / (60 * 1000));
+      const seconds = Math.floor((distance % (60 * 1000)) / 1000);
+      document.getElementById('countdownTimer').innerHTML = `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  }
+  startCountdown();
+
+  // منطق اختيار الكمية السريعة (ربط مع زر الشراء)
+  const coinOptions = document.querySelectorAll('.coin-badge');
+  let selectedCoins = 3000;
+  let selectedPrice = 129;
+  const selectedCoinsLabel = document.getElementById('selectedCoinsLabel');
+  const selectedPriceLabel = document.getElementById('selectedPriceLabel');
+
+  coinOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      coinOptions.forEach(opt => opt.classList.remove('active'));
+      this.classList.add('active');
+      const coins = parseInt(this.getAttribute('data-coins'));
+      const price = parseInt(this.getAttribute('data-price'));
+      selectedCoins = coins;
+      selectedPrice = price;
+      selectedCoinsLabel.innerText = `${coins} كونز`;
+      selectedPriceLabel.innerText = `${price} ج.م`;
+    });
+  });
+
+  const quickOrderBtn = document.getElementById('quickOrderBtn');
+  quickOrderBtn.addEventListener('click', function() {
+    let userText = '';
+    const userNameElem = document.getElementById('userName');
+    if (userNameElem && userNameElem.textContent !== 'مستخدم') {
+      userText = `المستخدم: ${userNameElem.textContent}\n`;
+    }
+    const message = `أريد شراء باقة الشحن السريع:\nالكونز: ${selectedCoins}\nالسعر: ${selectedPrice} ج.م\n${userText}الرجاء إتمام الشحن إلى حساب DAWA الخاص بي.`;
+    const encodedMsg = encodeURIComponent(message);
+    window.open(`https://wa.me/201234567890?text=${encodedMsg}`, '_blank');
+  });
+</script>
+</body>
+</html>
